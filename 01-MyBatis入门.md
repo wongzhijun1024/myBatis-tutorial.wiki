@@ -71,7 +71,7 @@ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
 			</transactionManager>
 			<dataSource type="POOLED">
 				<property name="driver" value="com.mysql.cj.jdbc.Driver" />
-				<property name="url" value="jdbc:mysql://127.0.0.1:3306/sky?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=UTC" />
+				<property name="url" value="jdbc:mysql://127.0.0.1:3306/ff08?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=UTC" />
 				<property name="username" value="root" />
 				<property name="password" value="root" />
 			</dataSource>
@@ -89,13 +89,9 @@ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xxx.mapper.TeacherMapper">
-	<!-- 在增加中的参数传递 --> 
-	<insert id="insertTeacher">
-		insert into teacher(name, sex, age, pwd)values(#{name},#{sex},#{age},#{pwd})	
-	</insert>
+<mapper namespace="com.ff.mapper.TeacherMapper">
 	<!-- 查询 -->
-	<select id="selectAllTeacher" resultType="com.xxx.po.Teacher">
+	<select id="selectAllTeacher" resultType="com.ff.po.Teacher">
 		select id, name, sex, age, pwd from teacher
 	</select>
 </mapper>
@@ -145,3 +141,35 @@ public class DBUtil {
 	}
 }
 ```
+
+### 八，创建测试类
+
+```
+public class TeacherMapperTest {
+	
+	public void selectAllTeacherTest() {
+		//创建SqlSession对象
+		SqlSession session = DBUtil.getSqlSessionFactory().openSession(); 
+		//创建老师映射器
+		TeacherMapper teacherMapper = session.getMapper(TeacherMapper.class);
+		//获得老师列表
+        List<Teacher> list = teacherMapper.selectAllTeacher();
+		session.commit();//提交
+		session.close();
+		for (Teacher teacher : list) {
+			System.out.println(teacher);
+		}
+	}
+	
+	public static void main(String[] args) {
+		TeacherMapperTest test = new TeacherMapperTest();
+		test.selectAllTeacherTest();
+	}
+}
+```
+
+### 九，运行
+
+鼠标放置TeacherMapperTest类的main方法，右键点击【Run As】->【Java application】
+
+MyBatis01项目是该教程对应的案例，可以直接运行

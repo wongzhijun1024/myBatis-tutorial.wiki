@@ -1,3 +1,5 @@
+
+
 ### 一，特殊符号转义
 
 在xml文件中有些字符会产生冲突，当产生冲突时，我们可以使用对应的转义字符，MyBatis的映射文件也是xml文件，因此这个技术同样适用。
@@ -62,31 +64,36 @@ public void insertTeacherTest() {
 
 #### 2,注解方式
 
-##### （1）映射文件TeacherMapping.xml
+##### （1）映射文件ClassRoomMapper.xml
 
 ```
-<insert id="insertTeacher">
-	insert into teacher(name, sex, age, pwd)
-values(#{myName},#{mySex},#{myAge},#{myPwd})	
-</insert>
+	<insert id="insertClassRoom">
+		insert into classroom(name, teacherId)
+		values(#{myName},#{teacherId})
+	</insert>
 ```
 
-##### （2）接口TeacherMapper.java
+##### （2）接口ClassRoomMapper.java
 
 ```
-public int insertTeacher(@Param("myName")String name,@Param("mySex")String sex,  @Param("myAge")int age,  @Param("myPwd")String pwd);
+public int insertClassRoom(@Param("myName")String name,@Param("teacherId")int teacherId);
 ```
 
 ##### （3）使用
 
 ```
-public void insertTeacherTest() {
-		SqlSession session = DBUtil.getSqlSessionFactory().openSession(); 
-		TeacherMapper teacherMapper = session.getMapper(TeacherMapper.class);
-		teacherMapper.insertTeacher( "老子", "男", 23, "123");
-		session.commit();//提交
+	public void insertClassRoom() {
+		// 创建SqlSession会话对象
+		SqlSession session = DBUtil.getSqlSessionFactory().openSession();
+		// 创建教室映射器
+		ClassRoomMapper classRoomMapper = session.getMapper(ClassRoomMapper.class);
+		// 插入数据
+		classRoomMapper.insertClassRoom("一班", 1);
+		// 会话提交
+		session.commit();
+		// 会话关闭
 		session.close();
-}
+	}
 ```
 
 #### 3，JavaBean方式
@@ -95,62 +102,52 @@ public void insertTeacherTest() {
 
 1. 映射文件中参数名字必须与javaBean中属性名字相同，类型也必须匹配
 2. javaBean中属性一定要对应完映射文件中参数，javaBean中属性可以有多余的属性，但是不能少
-3. javaBean不一定是jopo,有时候jopo根本适应不了，这时候要重新创建javaBean
+3. javaBean不一定是jopo,有时候jopo根本适应不了，这时候要重新创建javaBean示例
+
+###### （一）映射文件StudentMapper.xml
 
 ```
-<delete id="deleteByMinMaxId">
-   delete from teacher where  id &gt; #{minId} and id &lt; #{maxId}
-</delete>
+	<insert id="insertStudent">
+		insert into student(name, classroom_id)
+		values(#{name},#{classroomId})
+	</insert>
 ```
 
-##### （2）示例
-
-###### （一）映射文件TeacherMapping.xml
+###### （二）StudentMapper接口中方法
 
 ```
-<insert id="insertTeacher">
-		insert into teacher(name, sex, age, pwd)values(#{name},#{sex},#{age},#{pwd})	
-</insert>
-```
-
-###### （二）TeacherMapper接口中方法
-
-```
-public int insertTeacher(Teacher teacher);
+	public int insertStudent(Student student);
 ```
 
 ###### （三）JavaBean
 
 ```
-public class Teacher {
+public class Student {
 	private int id;
 	private String name;
-	private String sex;
-	private int age;
-	private String pwd;
-	public Teacher() {
-		super();
-	}
-	public Teacher(String name, String sex, int age, String pwd) {
-		super();
-		this.name = name;
-		this.sex = sex;
-		this.age = age;
-		this.pwd = pwd;
-	}
+	private int classroomId;
 }
 ```
 
 ###### （四）使用
 
 ```
-public void insertTeacherTest() {
-		SqlSession session = DBUtil.getSqlSessionFactory().openSession(); 
-		TeacherMapper teacherMapper = session.getMapper(TeacherMapper.class);
-		teacherMapper.insertTeacher( new Teacher("老子1", "男", 23, "123"));
-		session.commit();//提交
+	public void insertStudent() {
+		// 创建SqlSession会话对象
+		SqlSession session = DBUtil.getSqlSessionFactory().openSession();
+		// 创建教室映射器
+		StudentMapper studentMapper = session.getMapper(StudentMapper.class);
+		//创建学生对象
+		Student student = new Student();
+		student.setName("小刚");
+		student.setClassroomId(1);
+		// 插入数据
+		studentMapper.insertStudent(student);
+		// 会话提交
+		session.commit();
+		// 会话关闭
 		session.close();
-}
+	}
 ```
 
 ### 三，返回值
@@ -164,45 +161,33 @@ Mapper中接口的增删改的抽象方法返回值类型可以是void，也可�
 ##### （1）删除示例
 
 ```
-   <delete id="deleteAllTeacher">
-      	delete from teacher
+   <delete id="deleteTeacherById">
+      	delete from student where id = #{id}
    </delete>
 ```
-
-public void *deleteAllTeacher()*
-
-*或* 
 
 public int deleteAllTeacher()
 
 ##### （2）更新示例
 
 ```
-  <update id="updateSex">
-    	  update teacher set sex=#{newSex} where sex=#{oldSex}
-   </update>
+	<update id="updateStudentById">
+		update student set name=#{name},classroom_id=#{classroomId} WHERE id=#{id}
+	</update>
 ```
 
-public void updateSex(@Param("newSex")String newSex, @Param("oldSex") String oldSex)
-
-*或* 
-
-public int updateSex(@Param("newSex")String newSex, @Param("oldSex") String oldSex)
+​	public int updateStudentById(Student student);
 
 ##### （3）插入示例
 
 ```
-  <insert id="insertTeacher">
-     	 insert into teacher(name, sex, age, pwd)
-     	 values(#{name},#{sex},#{age},#{pwd})
-   </insert>
+	<insert id="insertStudent">
+		insert into student(name, classroom_id)
+		values(#{name},#{classroomId})
+	</insert>
 ```
 
-public void insertTeacher(@Param("name")String name, @Param("sex") String sex,@Param("age")int age, @Param("pwd")String pwd);
-
-*或* 
-
-public int insertTeacher(@Param("name")String name, @Param("sex") String sex,@Param("age")int age, @Param("pwd")String pwd);
+​	public int insertStudent(Student student);
 
 #### 2，返回值类型
 
@@ -211,114 +196,83 @@ public int insertTeacher(@Param("name")String name, @Param("sex") String sex,@Pa
 ##### （1）基本类型或字符串
 
 ```
-	<select id="totalizeTeacher" resultType="int">
-		select count(*) from teacher
+	<select id="totalizeStudent" resultType="int">
+		select count(*) from student
 	</select>
 ```
 
-public int totalizeTeacher();
+​	public int totalizeStudent();
 
 ```
 	<select id="getNameById" resultType="string">
-		select name from teacher where id=#{id}
+		select name from student
+		where id=#{id}
 	</select>
 ```
 
-public String getNameById(int id);
+​	public String getNameById(Student student);
 
 ##### （2）javaBean或List
 
 ```
-	<select id="selectAllTeacher" resultType="com.xxx.po.Teacher">
-		select id, name, sex, age, pwd from teacher
+	<select id="selectAllStudent" resultType="com.ff.po.Student">
+		select * from teacher
 	</select>
 ```
 
-public List<Teacher> selectAllTeacher();
+​	public List<Student> selectAllStudent();
 
 ```
-	<select id="selectTeacherById" resultType="com.xxx.po.Teacher">
-		select id, name, sex, age, pwd from teacher where id=#{id}
+	<select id="selectStudentById" resultType="com.ff.po.Student">
+		select *from student where id=#{id}
 	</select>
 ```
 
-public Teacher selectTeacherById(int id);
+​	public Student selectStudentById(Student student);
 
-```
-<select id="countSexNumber" resultType="com.xxx.po.SexItem">
-		select sex, count(sex) as number from teacher group by sex
-</select>
-```
+### 
 
-public List<SexItem> countSexNumber();
+### 四，映射文件中sql元素
 
-### 四，多表连接查询
-
-多表连接查询的传参方式与返回值类型与前面讲的没有区别
-
-#### 1，映射文件
-
-```
-<mapper namespace="com.ff.mapper.ClazzMapper">
-	<select id="selectAllClassAndStu" resultType="com.xxx.po.ClazzStu">
-		select  clazz.id as clazzid, clazz.name as clazzname, 
-		stu.id as stuid, stu.name as stuname, sex as stusex
-		from stu inner join clazz on clazz.id=stu.fclazzid
-	</select>
-</mapper>
-```
-
-#### 2，接口文件
-
-```
-public interface ClazzMapper {
-	public List<ClazzStu> selectAllClassAndStu();
-}
-```
-
-#### 3，代码
-
-```
-public class ClazzStu {
-	private int clazzid;
-	private String clazzname;
-	private int stuid;
-	private String stuname;
-	private String stusex;
-}
-```
-
-### 五，resultMap元素配置返回结果
-
-```
-	<resultMap type="com.ff.po.ClazzStu" id="classMap">
-		<id column="id" property="id"/>
-        <result column="name" property="name"/>
-        <result column="sex" property="sex"/>
-	</resultMap>
-```
-
-```
-	<select id="selectAllClassAndStu" resultType="classMap">
-		select id ,name,sex from user
-	</select>
-```
-
-### 六，映射文件中sql元素
+映射文件：StudentMapping.xml
 
 ```
 <sql id="base_list">
-   id,name,sex
+	id,name
 </sql>
-```
-
-```
-<select id="selectAllClassAndStu" resultType="classMap">
-	select <include refid="base_list"/> from user
+<select id="selectAllStudent" resultType="com.ff.po.Student">
+	select <include refid="base_list"/> from student
 </select>
 ```
 
-### 七，映射文件#与$的区别
+StudentMapper
+
+```
+public List<Student> selectAllStudent();
+```
+
+StudentMapperTest
+
+```
+public void selectAllStudent() {
+	// 创建SqlSession会话对象
+	SqlSession session = DBUtil.getSqlSessionFactory().openSession();
+	// 创建教室映射器
+	StudentMapper studentMapper = session.getMapper(StudentMapper.class);
+
+	// 获得学生列表
+	List<Student> list = studentMapper.selectAllStudent();
+	System.out.print(list);
+	// 会话提交
+	session.commit();
+	// 会话关闭
+	session.close();
+}
+```
+
+
+
+### 五，映射文件#与$的区别
 
 \#{value}会被当作预编译的占位符，
 
@@ -374,7 +328,7 @@ public void selectByNameTest2() {
 }
 ```
 
-### 八，映射文件中省写jdbcType和parameterType属性
+### 六，映射文件中省写jdbcType和parameterType属性
 
 映射文件中一般都会省略jdbcType和parameterType
 
@@ -397,7 +351,7 @@ public void selectByNameTest2() {
 </mapper>
 ```
 
-### 九，数据库的字节类型字段处理
+### 七，数据库的字节类型字段处理
 
 #### 1，四种BLOB类型
 
@@ -419,7 +373,7 @@ public void selectByNameTest2() {
 
 当使用MediumBlob 或LongBlob 类型的时候，如果存储的内容太大(虽然没有超过16M或4G)，会报异常"*.***PacketTooBigException: Packet for query is too large**"。并不是字段设置为LongBlob就真的能保存大小为4G的字段内容，在实计的开发中，建议保存文件地址，而不要把文件内容保存到字段。
 
-### 十，动态Sql
+### 八，动态Sql
 
 #### 1，概述
 

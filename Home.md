@@ -6,9 +6,23 @@
 
 ### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/01-MyBatis入门">一，MyBatis入门</a>
 
-在这章我主要讲解了3个知识点：
 
-1. MyBatis的介绍：你至少知道为什么要用MyBatis。
-2. MyBatis的环境搭建：你会明白MyBatis是怎么起作用的
-3. MyBatis小案例：通过这个小案例，就会知道直接写mysql有什么区别
+
+### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/02-重要组件构成">二，重要组件构成</a>
+
+
+
+### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/03-配置文件">三，配置文件</a>
+
+
+
+### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/04-映射文件与Mapper接口技术">四，映射文件与Mapper接口技术</a>
+
+
+
+### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/05-级联配置">五，级联配置</a>
+
+
+
+### <a href="https://github.com/hwdeveloper/MyBatis-Tutorial/wiki/06-缓存">六，缓存</a>
 
